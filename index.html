@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Šifra</title>
+<meta name="description" content="Šifra je igra riječi po uzoru na igre špijunskih asocijacija, sa riječima na bosanskom, gdje svako igra sa svog telefona. Ima dva načina: Duet za dvoje, gdje igrači zajedno traže 15 agenata u 9 poteza, i Klasik za četiri ili više igrača, crveni protiv plavih, gdje šef svakog tima daje trag od jedne riječi i broja, a agenti pogađaju. Tamna zelena podloga, papirne kartice, jasno obojeni agenti, atentator i neutralne kartice.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d1f1d">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9efe8,#0d1f1d);--panel:light-dark(#d6e2d6,#16302d);--ink:light-dark(#0d1f1d,#eef3ec);
+--soft:light-dark(#4b5e5a,#9fb5af);--card:#fbf8ee;--cardink:#1a1a16;
+--acc:#ff5a2b;--g:#1f9d55;--gt:#c6efd5;--ass:#151515;--neu:#8f8b80;
+--r:#d7263d;--rt:#f8cdd2;--b:#2465d1;--bt:#cddcf7}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input{font:inherit}
+button{min-height:44px;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;background:var(--panel);color:var(--ink)}
+button.pri{background:var(--acc);color:#fff}
+button.red{background:var(--r);color:#fff}button.blue{background:var(--b);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,.c:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input{font-size:16px;min-height:44px;border-radius:10px;border:2px solid var(--panel);background:var(--bg);color:var(--ink);padding:8px 12px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;max-width:900px;margin:0 auto}
+h1{font:400 34px/1.05 "Archivo Black",sans-serif;margin:0}
+h1 span{color:var(--acc)}
+h2{font:400 22px/1.1 "Archivo Black",sans-serif;margin:0}
+main{max-width:900px;margin:0 auto;padding:0 16px 32px}
+.hidden{display:none!important}
+.muted{color:var(--soft);font-size:14px}
+#start{display:grid;gap:16px;padding-top:8px}
+.hero{background:var(--panel);border-radius:18px;padding:20px;display:grid;gap:14px}
+.hero p{margin:0;max-width:60ch}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.mode{background:var(--bg);border-radius:14px;padding:16px;display:grid;gap:10px;align-content:start}
+.mode p{font-size:15px}
+.mini{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-width:170px}
+.mini i{aspect-ratio:1.5;border-radius:4px;background:var(--card)}
+.mini .g{background:var(--g)}.mini .a{background:var(--ass)}.mini .r{background:var(--r)}.mini .b{background:var(--b)}.mini .n{background:var(--neu)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rules{display:grid;gap:8px;padding:0;margin:0;list-style:none}
+.rules li{background:var(--panel);border-radius:12px;padding:10px 14px;font-size:15px}
+.rules b{color:var(--acc)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.chip{background:var(--panel);border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px}
+.chip b{color:var(--acc)}
+.chip.red{background:var(--r);color:#fff}.chip.blue{background:var(--b);color:#fff}
+.chip.red b,.chip.blue b{color:#fff}
+.clue{background:var(--panel);border-radius:14px;padding:12px 14px;margin-bottom:12px;display:grid;gap:10px;border-left:6px solid var(--team,var(--acc))}
+.clue .big{font:400 26px/1.1 "Archivo Black",sans-serif}
+.clue .big em{font-style:normal;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.c{position:relative;aspect-ratio:1.45;border-radius:9px;background:var(--card);color:var(--cardink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px 3px;font-weight:700;font-size:clamp(9px,2.6vw,15px);line-height:1.1;overflow:hidden;cursor:default;user-select:none;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.c.long{font-size:clamp(8px,2.1vw,13px)}
+.c small{display:block;margin-top:3px;font-size:clamp(7px,1.7vw,10px);font-weight:700;letter-spacing:.02em}
+/* ključ: šta ja vidim */
+.c.kg{background:var(--gt);box-shadow:inset 0 6px 0 var(--g)}.c.kg small{color:var(--g)}
+.c.kr{background:var(--rt);box-shadow:inset 0 6px 0 var(--r)}.c.kr small{color:var(--r)}
+.c.kb{background:var(--bt);box-shadow:inset 0 6px 0 var(--b)}.c.kb small{color:var(--b)}
+.c.ka{background:#2a2a2a;color:#fff;box-shadow:inset 0 6px 0 var(--acc)}.c.ka small{color:var(--acc)}
+/* otkriveno */
+.c.og{background:var(--g);color:#fff}
+.c.or{background:var(--r);color:#fff}
+.c.ob{background:var(--b);color:#fff}
+.c.oa{background:var(--ass);color:#fff;outline:3px solid var(--acc);outline-offset:-3px}
+.c.on{background:var(--neu);color:#f3f1ea}
+.c.on b{text-decoration:line-through;opacity:.8}
+.c.half{background:repeating-linear-gradient(135deg,#d9d5c8 0 6px,#cbc6b6 6px 12px)}
+.c.kg.half{background:repeating-linear-gradient(135deg,var(--gt) 0 6px,#b0e2c3 6px 12px)}
+.c.ka.half{background:repeating-linear-gradient(135deg,#2a2a2a 0 6px,#3a3a3a 6px 12px)}
+.c.can{cursor:pointer}
+.c.can:hover{transform:translateY(-2px)}
+.legend{display:flex;gap:8px 14px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--soft)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:18px;height:13px;border-radius:3px;display:inline-block}
+.end{background:var(--acc);color:#fff;border-radius:14px;padding:16px;margin-bottom:12px;display:grid;gap:10px}
+.end.win{background:var(--g)}.end.red{background:var(--r)}.end.blue{background:var(--b)}
+.end h2{font-size:24px}
+#stopBtn{background:var(--bg);border:2px solid var(--acc)}
+.end button{background:#fff;color:#111}
+#log{margin-top:14px;font-size:14px;color:var(--soft);display:grid;gap:3px}
+#err{color:var(--acc);font-weight:600}
+.players{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px}
+.players span{font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--panel)}
+.players .r{background:var(--rt);color:#5a0d17}.players .b{background:var(--bt);color:#0d2a5a}.players .me{outline:2px solid var(--acc)}
+.chat{margin-top:18px;background:var(--panel);border-radius:14px;padding:12px;display:grid;gap:8px}
+.chat h3{margin:0;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+#msgs{max-height:260px;overflow-y:auto;display:grid;gap:6px;align-content:start;min-height:40px}
+.m{background:var(--bg);border-radius:12px;padding:6px 10px;max-width:85%;justify-self:start;overflow-wrap:anywhere}
+.m.mine{justify-self:end;background:var(--acc);color:#fff}
+.m b{display:block;font-size:12px;opacity:.8}
+.m.r b{color:var(--r)}.m.b b{color:var(--b)}.m.mine b{color:#fff}
+.share{background:var(--bg);border:2px solid var(--acc);min-height:36px;padding:4px 12px;font-size:14px}
+@media(prefers-reduced-motion:reduce){.c.can:hover{transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Šif<span>r</span>a</h1>
+  <span id="who" class="chip hidden"></span>
+</header>
+<main>
+  <section id="start">
+    <div class="hero">
+      <p>Igra riječi na bosanskom, svako sa svog telefona. Izaberi način i pošalji kod ostalima.</p>
+      <div class="modes">
+        <div class="mode">
+          <div class="mini" aria-hidden="true"><i></i><i class="g"></i><i class="n"></i><i></i><i class="a"></i><i class="g"></i><i></i><i></i><i class="g"></i><i></i></div>
+          <h2>Duet</h2>
+          <p>Tačno dvoje igrača, isti tim. Zajedno nađite 15 agenata u 9 poteza.</p>
+          <button class="pri" id="newDuet">Nova igra: Duet</button>
+        </div>
+        <div class="mode">
+          <div class="mini" aria-hidden="true"><i class="r"></i><i></i><i class="b"></i><i class="r"></i><i class="a"></i><i class="b"></i><i class="r"></i><i class="n"></i><i class="b"></i><i></i></div>
+          <h2>Klasik</h2>
+          <p>Crveni protiv plavih, 4 ili više igrača. Dva šefa daju tragove, svi ostali su agenti.</p>
+          <button class="pri" id="newClassic">Nova igra: Klasik</button>
+        </div>
+      </div>
+      <div class="row">
+        <input id="nameIn" placeholder="Tvoje ime" maxlength="16" autocomplete="nickname" aria-label="Tvoje ime" style="flex:1 1 160px">
+      </div>
+      <div class="row">
+        <input id="codeIn" placeholder="Kod igre, npr. KUKA" maxlength="4" autocomplete="off" aria-label="Kod igre" style="flex:1 1 160px">
+        <button id="joinBtn">Pridruži se</button>
+      </div>
+      <div id="err" role="status"></div>
+    </div>
+    <ul class="rules">
+      <li><b>Trag</b> je jedna riječ i broj: koliko kartica se veže uz tu riječ.</li>
+      <li><b>Duet:</b> svako vidi svoj ključ, i ključevi se razlikuju. Neutralna kartica = kraj poteza.</li>
+      <li><b>Klasik:</b> samo šefovi vide boje. Pogrešna boja ili neutralna = kraj poteza. Pobjeđuje tim koji prvi otkrije sve svoje.</li>
+      <li><b>Atentator</b> odmah završava igru.</li>
+    </ul>
+  </section>
+
+  <section id="pick" class="hidden">
+    <div class="hero">
+      <p>Igra <b id="pickCode"></b> <span id="pickMode" class="muted"></span>. Ko si ti?</p>
+      <div id="roleBtns" class="roles"></div>
+      <div id="pickMsg" role="status" style="font-weight:600;color:var(--acc)"></div><p class="muted" id="pickHint"></p>
+    </div>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="bar" id="bar"></div>
+    <div class="players" id="players"></div>
+    <div id="endBox" class="end hidden"><h2 id="endTitle"></h2><div id="endText"></div><div class="row"><button id="againBtn">Nova runda</button></div></div>
+    <div id="clueBox" class="clue"></div>
+    <div id="grid" class="grid"></div>
+    <div class="legend" id="legend"></div>
+    <div id="log"></div>
+    <div class="chat">
+      <h3>Chat <span class="muted" id="chatHint"></span></h3>
+      <div id="msgs" aria-live="polite"></div>
+      <form class="row" id="chatForm"><input id="chatIn" placeholder="Poruka…" maxlength="200" autocomplete="off" aria-label="Poruka" style="flex:1 1 160px"><button class="pri" type="submit">Pošalji</button></form>
+    </div>
+    <div class="row" style="margin-top:16px"><button id="shareBtn" class="share">Kopiraj poziv</button><button id="leaveBtn">Izađi</button><span id="shareMsg" class="muted"></span></div>
+  </section>
+</main>
+<script>
+{
+const WORDS="JABUKA RIJEKA MOST GRAD PAS MAČKA KNJIGA SUNCE MJESEC ZVIJEZDA KUĆA PROZOR VRATA STOL STOLICA AUTO VOZ AVION BROD MORE PLANINA ŠUMA DRVO LIST CVIJET RUŽA VODA VATRA ZEMLJA ZRAK KLJUČ BRAVA SAT TELEFON PISMO MARKA NOVAC BANKA KRALJ KRALJICA VITEZ ZMAJ DVORAC TORANJ ZVONO PIJACA ČARŠIJA KAFA ČAJ ŠEĆER SO HLJEB PITA ĆEVAP SIR MLIJEKO MED PČELA LAV MEDVJED VUK LISICA ZEC KONJ KRAVA OVCA RIBA PTICA ORAO SOVA ZMIJA PAUK MIŠ SLON MAJMUN KIŠA SNIJEG LED VJETAR OBLAK MUNJA DUGA LJETO ZIMA PROLJEĆE JESEN NOĆ DAN JUTRO LOPTA GOL SUDIJA TRENER KARTA ŠAH KOCKA IGLA KONAC DUGME KAPA ŠAL ČIZMA CIPELA PRSTEN KRUNA MAČ ŠTIT LUK STRIJELA BOLNICA DOKTOR ŠKOLA UČITELJ OLOVKA PAPIR BOJA SLIKA FILM KINO POZORIŠTE GITARA BUBANJ PJESMA PLES SVADBA POKLON TORTA SVIJEĆA LAMPA OGLEDALO ČEŠALJ SAPUN KADA KREVET JASTUK DEKA KUHINJA LONAC TAVA NOŽ VILJUŠKA KAŠIKA TANJIR ČAŠA FLAŠA ČEP KUTIJA TORBA KOFER PASOŠ GRANICA POLICIJA LOPOV ŠPIJUN TAJNA MAPA KOMPAS BLAGO PIRAT OTOK PIJESAK ŠKOLJKA VAL LUKA SIDRO JEDRO SVEMIR RAKETA ROBOT KOMPJUTER MREŽA ZID KULA BUNAR MLIN POLJE KUKURUZ PŠENICA ŠLJIVA KRUŠKA TREŠNJA LIMUN NARANDŽA PAPRIKA KROMPIR JAJE KOKOŠ PIJETAO SNJEGOVIĆ DIMNJAK KAMIN LIFT STEPENICE KROV BALKON VRT OGRADA KLUPA PARK FONTANA SPOMENIK MUZEJ TRAMVAJ TAKSI BICIKL GUMA MOTOR BENZIN PUT TUNEL VRH PEĆINA JEZERO VODOPAD".split(" ");
+const $=i=>document.getElementById(i);
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const NAME={A:"Igrač 1",B:"Igrač 2",rS:"Crveni šef",rG:"Crveni agent",bS:"Plavi šef",bG:"Plavi agent"};
+const TEAM={r:"Crveni",b:"Plavi"};
+const other=r=>r==="A"?"B":"A";
+const opp=t=>t==="r"?"b":"r";
+const PID=(()=>{let p=LS.get("sifra-pid");if(!p){p=Math.random().toString(36).slice(2,10);LS.set("sifra-pid",p)}return p})();
+let state={code:null,role:null,pid:PID};
+let db=null,game=null,unsub=null,unsubSeats=null,unsubChat=null,seats={},seatList=[],busy=false,pickCtx=null,wasMyTurn=false;
+const myName=()=>($("nameIn").value.trim()||LS.get("sifra-name")||"").slice(0,16);
+const UNIQUE={A:1,B:1,rS:1,bS:1};
+const seatId=r=>UNIQUE[r]?r:r+"-"+state.pid;
+const seatDoc=(c,r)=>db.doc("games/"+c+"/seats/"+seatId(r));
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function fill(list){const o=[];for(const[v,n]of list)for(let i=0;i<n;i++)o.push(v);return o}
+function makeDuet(){
+  const p=shuffle(fill([[["g","g"],3],[["a","a"],1],[["g","a"],1],[["a","g"],1],[["g","n"],5],[["n","g"],5],[["a","n"],1],[["n","a"],1],[["n","n"],7]]));
+  return {mode:"duet",words:shuffle(WORDS).slice(0,25),keyA:p.map(x=>x[0]),keyB:p.map(x=>x[1]),found:Array(25).fill(false),nA:Array(25).fill(false),nB:Array(25).fill(false),
+    boom:-1,turn:"A",clue:null,guessed:0,turnsLeft:9,status:"play",log:[]};
+}
+function makeClassic(){
+  const first=Math.random()<.5?"r":"b";
+  const key=shuffle(fill([[first,9],[opp(first),8],["n",7],["a",1]]));
+  return {mode:"classic",words:shuffle(WORDS).slice(0,25),key,rev:Array(25).fill(false),turn:first,clue:null,guessed:0,status:"play",boom:-1,log:[TEAM[first]+" počinju"]};
+}
+function code(){const L="ABCDEFGHJKLMNPRSTUVZ";let s="";for(let i=0;i<4;i++)s+=L[Math.random()*L.length|0];return s}
+function show(id){for(const s of["start","pick","game"])$(s).classList.toggle("hidden",s!==id)}
+function err(t){$("err").textContent=t||""}
+function save(){LS.set("sifra",JSON.stringify(state))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function withTimeout(p,ms=10000){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),ms))])}
+const addLog=t=>[...game.log,t].slice(-30);
+
+const FB={apiKey:"AIzaSyCLtXpLzGFzjj3WSJ_myDI9TcICQBkJ4Dc",authDomain:"sifra-faae8.firebaseapp.com",projectId:"sifra-faae8",storageBucket:"sifra-faae8.firebasestorage.app",messagingSenderId:"382797767942",appId:"1:382797767942:web:06da898e214b46215eea87"};
+async function getDb(){
+  if(db)return db;
+  err("Povezujem se…");
+  try{
+    const V="https://www.gstatic.com/firebasejs/10.12.2/";
+    const {initializeApp}=await import(V+"firebase-app.js");
+    const F=await import(V+"firebase-firestore.js");
+    const fs=F.getFirestore(initializeApp(FB));
+    const wrap=s=>({exists:s.exists(),data:()=>s.data(),metadata:s.metadata});
+    db={
+      doc:p=>{const r=F.doc(fs,p);return{
+        get:async()=>wrap(await F.getDoc(r)),
+        set:d=>F.setDoc(r,d),
+        update:d=>F.updateDoc(r,d),
+        delete:()=>F.deleteDoc(r),
+        onSnapshot:(cb,eb)=>F.onSnapshot(r,s=>cb(wrap(s)),eb)}},
+      collection:p=>({onSnapshot:(cb,eb)=>F.onSnapshot(F.collection(fs,p),q=>cb({docs:q.docs.map(wrap)}),eb)})
+    };
+    err("");
+  }catch(e){db=null;err("Nema veze sa serverom. Provjeri internet i pokušaj ponovo.")}
+  return db;
+}
+async function newGame(mode){
+  if(!await getDb())return;
+  const c=code(),g=mode==="duet"?makeDuet():makeClassic();
+  try{await withTimeout(db.doc("games/"+c).set(g))}catch(e){err("Nije uspjelo napraviti igru. Pokušaj ponovo.");return}
+  state={code:c,role:null,pid:state.pid};save();
+  pick(c,mode);if(mode==="duet")claim("A");
+}
+function pick(c,mode){
+  pickCtx={c,mode};
+  $("pickCode").textContent=c;
+  $("pickMode").textContent=mode==="duet"?"(Duet)":"(Klasik)";
+  $("pickMsg").textContent="";
+  $("pickHint").textContent=mode==="duet"?"Ko je otvorio igru je Igrač 1.":"Svaki tim ima jednog šefa. Agenata može biti koliko god hoćete.";
+  seats={};drawRoles();show("pick");
+  unsubSeats?.();
+  watchSeats(c);
+}
+function watchSeats(c){
+  unsubSeats?.();
+  try{unsubSeats=db.collection("games/"+c+"/seats").onSnapshot(q=>{seats={};seatList=[];for(const d of q.docs){const v=d.data();if(v&&v.role){(seats[v.role]=seats[v.role]||[]).push(v.pid);seatList.push(v)}}drawRoles();drawPlayers()},()=>{})}catch(e){unsubSeats=null}
+}
+function takenBy(r){const l=seats[r]||[];return !!UNIQUE[r]&&l.some(p=>p!==state.pid)}
+const LABEL={A:"Igrač 1",B:"Igrač 2",rS:"Crveni šef",bS:"Plavi šef",rG:"Crveni agenti",bG:"Plavi agenti"};
+function drawRoles(){
+  if(!pickCtx)return;
+  const roles=pickCtx.mode==="duet"?[["A","pri"],["B","pri"]]:[["rS","red"],["bS","blue"],["rG","red"],["bG","blue"]];
+  $("roleBtns").innerHTML=roles.map(([r,c])=>{
+    const n=(seats[r]||[]).length,t=takenBy(r);
+    const sub=UNIQUE[r]?(t?" · zauzeto":""):(n?" · "+n+" u igri":"");
+    return '<button class="'+c+'" data-role="'+r+'"'+(t?' style="opacity:.5"':'')+'>'+LABEL[r]+sub+'</button>';
+  }).join("");
+}
+async function claim(role,force){
+  const c=pickCtx?.c||state.code;if(!c||!await getDb())return;
+  $("pickMsg").textContent="";
+  if(UNIQUE[role]&&!force){
+    let snap=null;try{snap=await withTimeout(seatDoc(c,role).get())}catch(e){}
+    const v=snap&&snap.exists?snap.data():null;
+    if(v&&v.pid!==state.pid){
+      const free=(pickCtx?.mode==="duet"?["A","B"]:["rS","bS"]).filter(r=>r!==role&&!takenBy(r));
+      const ACC={A:"Igrača 1",B:"Igrača 2",rS:"Crvenog šefa",bS:"Plavog šefa"};
+      const alt=pickCtx?.mode==="duet"?(free.length?" Izaberi "+ACC[free[0]]+".":""):" Uđi kao agent"+(free.length?" ili kao "+NAME[free[0]]:"")+".";
+      $("pickMsg").innerHTML=esc(NAME[role])+" je već zauzet."+esc(alt)+' <button id="forceBtn" style="margin-left:6px">To sam ja, preuzmi</button>';
+      $("forceBtn").onclick=()=>claim(role,true);
+      return;
+    }
+  }
+  if(state.role&&state.role!==role&&state.code===c){try{await seatDoc(c,state.role).delete()}catch(e){}}
+  const nm=myName();if(nm)LS.set("sifra-name",nm);
+  try{await withTimeout(seatDoc(c,role).set({role,pid:state.pid,name:nm,t:Date.now()}))}catch(e){$("pickMsg").textContent="Nije uspjelo, pokušaj ponovo.";return}
+  state.code=c;state.role=role;save();enter();
+}
+$("roleBtns").addEventListener("click",e=>{const b=e.target.closest("[data-role]");if(b)claim(b.dataset.role)});
+async function join(){
+  const c=$("codeIn").value.trim().toUpperCase();
+  if(c.length!==4){err("Kod ima 4 slova.");return}
+  if(!await getDb())return;
+  err("Tražim igru…");
+  let snap;
+  try{snap=await withTimeout(db.doc("games/"+c).get())}catch(e){err("Veza ne radi. Pokušaj ponovo.");return}
+  if(!snap.exists){err("Nema igre s tim kodom.");return}
+  err("");state={code:c,role:null,pid:state.pid};pick(c,snap.data().mode||"duet");
+}
+async function enter(){
+  if(!await getDb())return;
+  show("game");
+  $("who").textContent="Ti si "+NAME[state.role];$("who").classList.remove("hidden");
+  unsub?.();game=null;wasMyTurn=false;
+  $("clueBox").textContent="Učitavam igru…";$("grid").innerHTML="";$("msgs").innerHTML="";$("players").innerHTML="";
+  pickCtx=null;watchSeats(state.code);watchChat(state.code);try{history.replaceState(null,"","#"+state.code)}catch(e){}
+  const t=setTimeout(()=>{if(!game)$("clueBox").textContent="Igra se ne učitava. Provjeri vezu ili kod."},10000);
+  unsub=db.doc("games/"+state.code).onSnapshot(s=>{
+    clearTimeout(t);
+    if(!s.exists){if(!s.metadata?.fromCache)$("clueBox").textContent="Ova igra više ne postoji.";return}
+    game=JSON.parse(JSON.stringify(s.data()));
+    if(!game.mode)game.mode="duet";
+    const duetRole=state.role==="A"||state.role==="B";
+    if((game.mode==="duet")!==duetRole){unsub?.();state.role=null;pick(state.code,game.mode);return}
+    render();
+  },e=>{clearTimeout(t);$("clueBox").textContent="Greška u vezi. Osvježi stranicu."});
+}
+function leave(){if(db&&state.code&&state.role){seatDoc(state.code,state.role).delete().catch(()=>{})}unsub?.();unsub=null;unsubSeats?.();unsubSeats=null;unsubChat?.();unsubChat=null;pickCtx=null;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}document.title="Šifra";game=null;state={code:null,role:null,pid:state.pid};LS.del("sifra");$("who").classList.add("hidden");show("start")}
+async function write(patch){
+  if(busy)return;busy=true;
+  Object.assign(game,patch);render();
+  try{await withTimeout(db.doc("games/"+state.code).update(patch))}catch(e){$("log").prepend(Object.assign(document.createElement("div"),{textContent:"Potez nije sačuvan, pokušaj ponovo."}))}
+  busy=false;
+}
+
+/* ---------- igrači, chat, poziv ---------- */
+const roleTeam=r=>r&&r[0]==="r"?"r":r&&r[0]==="b"?"b":"";
+const SHORT={A:"Igrač 1",B:"Igrač 2",rS:"šef",bS:"šef",rG:"agent",bG:"agent"};
+function drawPlayers(){
+  if(!state.role||!$("players"))return;
+  const order={A:0,B:1,rS:0,rG:1,bS:2,bG:3};
+  const list=seatList.slice().sort((a,b)=>(order[a.role]??9)-(order[b.role]??9));
+  $("players").innerHTML=list.map(v=>{const nm=v.name||NAME[v.role]||"?";const lbl=v.name?nm+" · "+SHORT[v.role]:nm;return '<span class="'+roleTeam(v.role)+(v.pid===state.pid?" me":"")+'">'+esc(lbl)+'</span>'}).join("");
+}
+function watchChat(c){
+  unsubChat?.();
+  try{unsubChat=db.collection("games/"+c+"/chat").onSnapshot(q=>{
+    const ms=q.docs.map(d=>d.data()).filter(m=>m&&m.txt).sort((a,b)=>(a.t||0)-(b.t||0)).slice(-60);
+    const box=$("msgs"),atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<40;
+    box.innerHTML=ms.length?ms.map(m=>'<div class="m '+roleTeam(m.role)+(m.pid===state.pid?" mine":"")+'"><b>'+esc(m.name||NAME[m.role]||"Igrač")+'</b>'+esc(m.txt)+'</div>').join(""):'<div class="muted">Još nema poruka.</div>';
+    if(atEnd||ms.length&&ms[ms.length-1].pid===state.pid)box.scrollTop=box.scrollHeight;
+  },()=>{})}catch(e){unsubChat=null}
+}
+$("chatForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const txt=$("chatIn").value.trim();if(!txt||!state.code||!db)return;
+  $("chatIn").value="";
+  const t=Date.now(),id=t+"-"+state.pid;
+  try{await withTimeout(db.doc("games/"+state.code+"/chat/"+id).set({txt:txt.slice(0,200),t,pid:state.pid,role:state.role,name:myName()}))}catch(err){$("chatIn").value=txt}
+});
+$("shareBtn").onclick=async()=>{
+  const url=location.href.split("#")[0]+"#"+state.code;
+  const txt="Igraj Šifru sa mnom! Kod igre: "+state.code+(location.protocol.startsWith("http")?"\n"+url:"");
+  try{await navigator.clipboard.writeText(txt);$("shareMsg").textContent="Kopirano, pošalji prijateljima."}catch(e){$("shareMsg").textContent="Kod igre: "+state.code}
+};
+function turnAlert(){
+  const mine=game.status==="play"&&((!game.clue&&canClueNow())||(game.clue&&canGuessNow()));
+  if(mine&&!wasMyTurn){try{navigator.vibrate?.(180)}catch(e){}}
+  wasMyTurn=mine;document.title=(mine?"● ":"")+"Šifra";
+}
+
+/* ---------- DUET ---------- */
+const keyOf=r=>r==="A"?game.keyA:game.keyB;
+const greensLeft=r=>keyOf(r).filter((k,i)=>k==="g"&&!game.found[i]).length;
+function nextTurn(){let t=other(game.turn);if(greensLeft(t)===0)t=game.turn;return t}
+function duetGuess(i){
+  const giver=game.turn,k=keyOf(giver)[i],w=game.words[i];
+  if(game.found[i]||(giver==="A"?game.nA:game.nB)[i])return;
+  if(k==="g"){
+    const found=game.found.slice();found[i]=true;
+    write({found,guessed:game.guessed+1,status:found.filter(Boolean).length>=15?"won":"play",log:addLog("✓ "+w+" je agent")});
+  }else if(k==="a"){
+    write({boom:i,status:"lost",log:addLog("✗ "+w+" je atentator")});
+  }else{
+    const key=giver==="A"?"nA":"nB",arr=game[key].slice();arr[i]=true;game[key]=arr;
+    const tl=game.turnsLeft-1;
+    write({[key]:arr,clue:null,guessed:0,turnsLeft:tl,turn:nextTurn(),status:tl<=0?"lost":"play",log:addLog("• "+w+" je neutralna")});
+  }
+}
+function duetStop(){const tl=game.turnsLeft-1;write({clue:null,guessed:0,turnsLeft:tl,turn:nextTurn(),status:tl<=0?"lost":"play",log:addLog(NAME[state.role]+" završava potez")})}
+
+/* ---------- KLASIK ---------- */
+const left=t=>game.key.filter((k,i)=>k===t&&!game.rev[i]).length;
+function classicGuess(i){
+  if(game.rev[i])return;
+  const team=game.turn,k=game.key[i],w=game.words[i];
+  const rev=game.rev.slice();rev[i]=true;game.rev=rev;
+  if(k==="a"){write({rev,boom:i,status:opp(team),log:addLog("✗ "+w+" je atentator! "+TEAM[opp(team)]+" pobjeđuju")});return}
+  const rl=left("r"),bl=left("b");
+  if(rl===0||bl===0){const win=rl===0?"r":"b";write({rev,status:win,log:addLog((k===team?"✓ ":"✗ ")+w+" · "+TEAM[win]+" pobjeđuju")});return}
+  if(k===team){
+    const g=game.guessed+1,max=game.clue.n>0?game.clue.n+1:99;
+    if(g>=max)write({rev,clue:null,guessed:0,turn:opp(team),log:addLog("✓ "+w+" · nema više pokušaja")});
+    else write({rev,guessed:g,log:addLog("✓ "+w+" je vaša")});
+  }else{
+    write({rev,clue:null,guessed:0,turn:opp(team),log:addLog("✗ "+w+(k==="n"?" je neutralna":" je od protivnika"))});
+  }
+}
+function classicStop(){write({clue:null,guessed:0,turn:opp(game.turn),log:addLog(TEAM[game.turn]+" završavaju potez")})}
+
+/* ---------- zajedničko ---------- */
+function giveClue(){
+  const w=$("clueW").value.trim(),n=parseInt($("clueN").value,10);
+  if(!w||/\s/.test(w)){$("clueHint").textContent="Trag je jedna riječ.";return}
+  if(!(n>=0&&n<=9)){$("clueHint").textContent="Broj od 0 do 9.";return}
+  const who=game.mode==="duet"?NAME[game.turn]:NAME[game.turn+"S"];
+  write({clue:{w:w.toUpperCase(),n},guessed:0,log:addLog(who+": "+w.toUpperCase()+" "+n)});
+}
+function guess(i){
+  if(busy||!game||game.status!=="play"||!game.clue||!canGuessNow())return;
+  game.mode==="duet"?duetGuess(i):classicGuess(i);
+}
+function canGuessNow(){return game.mode==="duet"?state.role!==game.turn:state.role===game.turn+"G"}
+function canClueNow(){return game.mode==="duet"?state.role===game.turn:state.role===game.turn+"S"}
+
+function clueUI(waitText,giverName){
+  const cb=$("clueBox");
+  if(!game.clue&&canClueNow()){
+    if(!$("clueW")){
+      cb.innerHTML='<div><b>Tvoj red da daš trag.</b></div><div class="row"><input id="clueW" placeholder="Riječ" autocomplete="off" aria-label="Riječ traga" style="flex:2 1 140px"><input id="clueN" type="number" inputmode="numeric" min="0" max="9" value="2" aria-label="Broj" style="flex:0 1 80px"><button class="pri" id="clueBtn">Pošalji</button></div><div id="clueHint" class="muted"></div>';
+      $("clueBtn").onclick=giveClue;$("clueW").onkeydown=e=>{if(e.key==="Enter")giveClue()};
+    }
+  }else if(!game.clue){
+    cb.innerHTML='<div class="muted">'+esc(waitText)+'</div>';
+  }else if(canGuessNow()){
+    cb.innerHTML='<div class="big">'+esc(game.clue.w)+' <em>'+esc(game.clue.n)+'</em></div><div class="row"><span class="muted" style="flex:1">Tapni karticu. Pogođeno: '+game.guessed+'</span><button id="stopBtn"'+(game.guessed?'':' disabled')+'>Završi potez</button></div>';
+    $("stopBtn").onclick=()=>{if(!busy&&game.guessed)(game.mode==="duet"?duetStop:classicStop)()};
+  }else{
+    cb.innerHTML='<div class="big">'+esc(game.clue.w)+' <em>'+esc(game.clue.n)+'</em></div><div class="muted">'+esc(giverName)+' · pogađa se… (pogođeno: '+game.guessed+')</div>';
+  }
+}
+const LBL={g:"agent",a:"atentator",r:"crveni",b:"plavi",n:"neutralna"};
+function card(i,cls,label){
+  const w=game.words[i];if(w.length>8)cls.push("long");
+  const can=cls.includes("can");
+  return '<div class="c '+cls.join(" ")+'" data-i="'+i+'"'+(can?' role="button" tabindex="0"':'')+'><b>'+esc(w)+'</b>'+(label?'<small>'+esc(label)+'</small>':'')+'</div>';
+}
+function legend(items){$("legend").innerHTML=items.map(([c,t])=>'<span><i style="background:'+c+'"></i>'+t+'</span>').join("")}
+
+function renderDuet(){
+  const me=state.role,mine=keyOf(me),over=game.status!=="play";
+  const found=game.found.filter(Boolean).length;
+  $("bar").innerHTML='<span class="chip">Kod: <b>'+esc(state.code)+'</b></span><span class="chip">Agenti: <b>'+found+'</b>/15</span><span class="chip">Potezi: <b>'+game.turnsLeft+'</b></span>';
+  $("endBox").className="end"+(over?"":" hidden")+(game.status==="won"?" win":"");
+  if(over){$("endTitle").textContent=game.status==="won"?"Pobjeda! Svi agenti su pronađeni.":game.boom>=0?"Atentator! Igra je gotova.":"Ponestalo poteza.";$("endText").textContent="Pronađeno "+found+" od 15 agenata."}
+  $("clueBox").classList.toggle("hidden",over);$("clueBox").style.setProperty("--team","var(--acc)");
+  if(!over)clueUI("Čekaš da "+NAME[game.turn]+" da trag…",NAME[game.turn]);
+  const can=!over&&game.clue&&canGuessNow(),nG=game.turn==="A"?game.nA:game.nB;
+  $("grid").innerHTML=game.words.map((w,i)=>{
+    if(game.found[i])return card(i,["og"],"✓ agent");
+    if(game.boom===i)return card(i,["oa"],"atentator");
+    const nBoth=game.nA[i]&&game.nB[i];
+    if(nBoth)return card(i,["on"],"neutralna");
+    let k=mine[i];
+    if(over){const a=game.keyA[i],b=game.keyB[i];k=a==="g"||b==="g"?"g":a==="a"||b==="a"?"a":"n"}
+    const cls=k==="n"?[]:["k"+k];let lbl=k==="n"?"":LBL[k];
+    const nOne=game.nA[i]||game.nB[i];
+    if(nOne){cls.push("half");lbl=(lbl?lbl+" · ":"")+"neutr. za "+(game.nA[i]?"1":"2")}
+    if(can&&!nG[i])cls.push("can");
+    return card(i,cls,lbl);
+  }).join("");
+  $("chatHint").textContent="";
+  legend([["var(--g)","tvoj agent"],["#2a2a2a","tvoj atentator"],["var(--neu)","neutralna"],["repeating-linear-gradient(135deg,#d9d5c8 0 4px,#cbc6b6 4px 8px)","neutralna za jednog"]]);
+}
+function renderClassic(){
+  const me=state.role,spy=me.endsWith("S"),myTeam=me[0],over=game.status!=="play";
+  $("bar").innerHTML='<span class="chip">Kod: <b>'+esc(state.code)+'</b></span><span class="chip red">Crveni: <b>'+left("r")+'</b></span><span class="chip blue">Plavi: <b>'+left("b")+'</b></span>'+(over?'':'<span class="chip '+(game.turn==="r"?"red":"blue")+'">Na redu: <b>'+TEAM[game.turn]+'</b></span>');
+  $("endBox").className="end"+(over?"":" hidden")+(game.status==="r"?" red":game.status==="b"?" blue":"");
+  if(over){$("endTitle").textContent=TEAM[game.status]+" pobjeđuju!"+(game.status===myTeam?" Bravo!":"");$("endText").textContent=game.boom>=0?"Protivnik je otkrio atentatora.":"Sve kartice tima su otkrivene."}
+  $("clueBox").classList.toggle("hidden",over);$("clueBox").style.setProperty("--team","var(--"+game.turn+")");
+  if(!over)clueUI("Čeka se trag od: "+NAME[game.turn+"S"],NAME[game.turn+"S"]);
+  const can=!over&&game.clue&&canGuessNow();
+  $("grid").innerHTML=game.words.map((w,i)=>{
+    const k=game.key[i];
+    if(game.rev[i])return card(i,["o"+k],LBL[k]);
+    if(spy||over)return card(i,k==="n"?[]:["k"+k],k==="n"?"":LBL[k]);
+    return card(i,can?["can"]:[],"");
+  }).join("");
+  $("chatHint").textContent=spy?"Šefovi, ne odajte boje!":"";
+  legend([["var(--r)","crveni"],["var(--b)","plavi"],["var(--neu)","neutralna"],["#2a2a2a","atentator"]].concat(spy?[]:[["var(--card)","još skrivena"]]));
+}
+function render(){
+  if(!game)return;
+  game.mode==="duet"?renderDuet():renderClassic();
+  turnAlert();drawPlayers();
+  $("log").innerHTML=game.log.slice(-6).reverse().map(l=>'<div>'+esc(l)+'</div>').join("");
+}
+
+$("grid").addEventListener("click",e=>{const c=e.target.closest(".c.can");if(c)guess(+c.dataset.i)});
+$("grid").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const c=e.target.closest(".c.can");if(c){e.preventDefault();guess(+c.dataset.i)}}});
+try{$("nameIn").value=LS.get("sifra-name")||""}catch(e){}
+$("nameIn").addEventListener("change",()=>LS.set("sifra-name",$("nameIn").value.trim()));
+{const h=location.hash.slice(1).toUpperCase();if(/^[A-Z]{4}$/.test(h))$("codeIn").value=h}
+$("newDuet").onclick=()=>newGame("duet");
+$("newClassic").onclick=()=>newGame("classic");
+$("joinBtn").onclick=join;
+$("codeIn").onkeydown=e=>{if(e.key==="Enter")join()};
+$("leaveBtn").onclick=leave;
+$("againBtn").onclick=()=>{if(!busy&&game)write(game.mode==="duet"?makeDuet():makeClassic())};
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>state);
+function start(d){
+  let s=d&&d.code?d:null;
+  if(!s){try{s=JSON.parse(LS.get("sifra")||"null")}catch(e){}}
+  if(s&&s.code&&s.role){state={code:s.code,role:s.role,pid:state.pid};enter()}
+}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+<script>if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>
